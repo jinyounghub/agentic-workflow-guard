@@ -2,6 +2,15 @@
 
 This page tracks real, dated public project health and adoption signals. Do not inflate, estimate, or backfill adoption numbers. See [interest signals](interest-signals.md) for the aggregate signals that can be watched after sharing.
 
+## Snapshot: 2026-12-26 UTC after v0.3.0
+
+| Metric | Value | Evidence / notes |
+| --- | ---: | --- |
+| GitHub Action | [v0.3.0](https://github.com/jinyounghub/agentic-workflow-guard/releases/tag/v0.3.0) | [Release CI](https://github.com/jinyounghub/agentic-workflow-guard/actions/runs/51911012509) passed. Both `v0` and `v0.3.0` point at `b835258`. |
+| Marketplace | [v0.3.0](https://github.com/marketplace/actions/agentic-workflow-guard?version=v0.3.0) | Both v0.2.2 and v0.3.0 were available in the version picker. |
+| npm | [0.3.0](https://www.npmjs.com/package/@jin0/agentic-workflow-guard/v/0.3.0) | `latest` resolved to 0.3.0. [Clean install and npx checks](npm-smoke-test.md) passed. |
+| Owned demo | Pass | [Report comparison](https://github.com/jinyounghub/agentic-workflow-guard-demo/actions/runs/51911117894) for 3 synthetic workflows, 5 review items and 3 inventory entries. Not an external adoption. |
+
 ## Snapshot: 2026-12-26 UTC after v0.2.2
 
 | Metric | Value | Evidence / notes |
