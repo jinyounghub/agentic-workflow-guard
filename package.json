@@ -1,6 +1,6 @@
 {
   "name": "@jin0/agentic-workflow-guard",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Static analyzer and GitHub Action for detecting Agentic Workflow Injection risks in AI-powered GitHub Actions workflows.",
   "type": "module",
   "bin": {

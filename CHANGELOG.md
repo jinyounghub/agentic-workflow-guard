@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-26
+
+- Separate active review items, AI action inventory and accepted findings in Markdown and GitHub job summaries. Mark new findings only when comparing with a baseline.
+- Link rule IDs to versioned documentation from Markdown and SARIF.
+- Opt into `--require-files` or the Action's `require-files: true` to fail on empty input after exclusions. Preserve an existing baseline on empty scans.
+- Keep JSON, severity thresholds and fingerprints compatible. Add a local quick start, report preview and feedback form.
+
 ## 0.2.2 - 2026-12-26
 
 - Run the GitHub Action and CI on Node 24. Use a Node 24-compatible runner.

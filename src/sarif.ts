@@ -1,4 +1,5 @@
 import path from "node:path";
+import { ruleUrl } from "./rule-docs.js";
 import type { RuleResult, ScanResult, Severity } from "./types.js";
 import { version } from "./version.cjs";
 
@@ -28,9 +29,10 @@ function toSarif(result: ScanResult, cwd: string) {
               fullDescription: {
                 text: finding.message,
               },
+              helpUri: ruleUrl(finding.id),
               help: {
                 text: finding.recommendation,
-                markdown: finding.recommendation,
+                markdown: `${finding.recommendation}\n\n[Rule ${finding.id}](${ruleUrl(finding.id)})`,
               },
               defaultConfiguration: {
                 level: sarifLevel(finding.effectiveSeverity ?? finding.severity),

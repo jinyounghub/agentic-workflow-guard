@@ -15,6 +15,7 @@ interface CliOptions {
   baselinePath?: string;
   writeBaselinePath?: string;
   failOnProvided: boolean;
+  requireFiles: boolean;
   verbose: boolean;
 }
 
@@ -27,11 +28,12 @@ async function main(): Promise<void> {
     baselinePath: options.baselinePath,
   });
   if (result.emptyReason) {
-    console.error(`Warning: ${result.emptyReason}`);
+    console.error(`${options.requireFiles ? "Error" : "Warning"}: ${result.emptyReason}`);
+    if (options.writeBaselinePath) console.error("Baseline not written: no files scanned.");
   }
   const report = renderReport(options.format, result);
 
-  if (options.writeBaselinePath) {
+  if (options.writeBaselinePath && !result.emptyReason) {
     await writeBaselineFile(options.writeBaselinePath, result, process.cwd());
     if (options.verbose) {
       console.error(`Wrote baseline to ${path.resolve(process.cwd(), options.writeBaselinePath)}`);
@@ -49,7 +51,9 @@ async function main(): Promise<void> {
     process.stdout.write(report);
   }
 
-  if (shouldFail(result.results, options.failOn)) {
+  if (options.requireFiles && result.emptyReason) {
+    process.exitCode = 2;
+  } else if (shouldFail(result.results, options.failOn)) {
     process.exitCode = 1;
   }
 }
@@ -66,6 +70,7 @@ function parseArgs(args: string[]): CliOptions {
     format: "markdown",
     failOn: "high",
     failOnProvided: false,
+    requireFiles: false,
     verbose: false,
   };
 
@@ -98,6 +103,8 @@ function parseArgs(args: string[]): CliOptions {
       options.baselinePath = requireValue(arg, queue);
     } else if (arg === "--write-baseline") {
       options.writeBaselinePath = requireValue(arg, queue);
+    } else if (arg === "--require-files") {
+      options.requireFiles = true;
     } else if (arg === "--no-color") {
       // Reports are plain text today; this option is reserved for CLI compatibility.
     } else if (arg === "--verbose") {
@@ -135,7 +142,9 @@ function usage(error?: string): never {
     console.error("");
   }
   console.error(`Usage:
-  agentic-workflow-guard scan [path] [--config file] [--baseline file] [--format markdown|json|sarif] [--output file] [--fail-on low|medium|high|critical|never]
+  agentic-workflow-guard scan [path] [--config file] [--baseline file] [--format markdown|json|sarif] [--output file] [--fail-on low|medium|high|critical|never] [--require-files]
+
+  --require-files  Exit 2 if no workflow files remain after exclusions, even with --fail-on never.
 
 Examples:
   agentic-workflow-guard scan

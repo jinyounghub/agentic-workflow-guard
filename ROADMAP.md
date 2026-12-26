@@ -21,7 +21,13 @@
 
 ## v0.3.0
 
-- Rule documentation links in SARIF help
+- Review-first Markdown summaries with separate inventory and baseline state
+- Rule documentation links in Markdown and SARIF help
+- Optional minimum file count check with `require-files`
+- Local quick start, first-run feedback and verified demo reports
+
+## Candidates for future releases
+
 - More safe patterns for data-only AI output handling
 - Inline suppression comments for narrow, reviewed exceptions
 - Optional LLM-assisted explanation mode

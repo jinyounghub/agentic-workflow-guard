@@ -54,6 +54,7 @@ export async function scan(options: ScanOptions = {}): Promise<ScanResult> {
 
   return {
     emptyReason,
+    baselineApplied: baseline !== undefined,
     workflows,
     results: controlledResults,
     summary: summarize(files.length, controlledResults),

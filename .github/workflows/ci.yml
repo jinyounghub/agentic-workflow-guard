@@ -26,6 +26,7 @@ jobs:
         uses: ./
         with:
           paths: tests/fixtures/safe
+          require-files: true
           format: markdown
           fail-on: never
       - name: Verify Action output and default path
