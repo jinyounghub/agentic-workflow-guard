@@ -6,6 +6,10 @@ inputs:
     description: Workflow file or directory paths to scan. Supports comma or newline separated values.
     required: false
     default: .github/workflows
+  require-files:
+    description: Fail if no workflow files remain after exclusions, even with fail-on set to never.
+    required: false
+    default: "false"
   fail-on:
     description: Minimum severity that fails the action. One of low, medium, high, critical, never.
     required: false

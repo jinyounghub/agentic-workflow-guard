@@ -120,6 +120,7 @@ export interface ScanSummary {
 
 export interface ScanResult {
   emptyReason?: string;
+  baselineApplied?: boolean;
   results: RuleResult[];
   workflows: ParsedWorkflow[];
   summary: ScanSummary;

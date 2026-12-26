@@ -6,17 +6,28 @@
 [![GitHub release](https://img.shields.io/github/v/release/jinyounghub/agentic-workflow-guard)](https://github.com/jinyounghub/agentic-workflow-guard/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Static analyzer and GitHub Action for detecting Agentic Workflow Injection risks in AI-powered GitHub Actions workflows.
+Review AI-powered GitHub Actions workflows locally or in CI. Agentic Workflow
+Guard reads YAML without running the workflows, calling a model or requiring
+an API key.
 
-`agentic-workflow-guard` is a deterministic scanner for AI-agent GitHub Actions workflows. It detects workflow-level paths where untrusted issue, PR, comment, branch, or commit text reaches an AI prompt and then flows toward scripts, write-scoped tokens, release commands, package publishing, cloud CLIs, or secrets.
+## Try it locally
 
-Use it when you run Codex, Claude Code, Gemini CLI, GitHub Models, or similar AI actions in CI.
+From a repository you maintain, run the latest published CLI with Node.js 20+:
 
-`agentic-workflow-guard` is not an AI PR reviewer, an AGENTS.md linter, an MCP scanner, or a replacement for general GitHub Actions security scanners. It focuses on one boundary: untrusted GitHub event data reaching AI agent prompts, then flowing into write permissions, scripts, release commands, or secrets.
+```bash
+npx @jin0/agentic-workflow-guard scan .github/workflows --fail-on never
+```
 
-Use zizmor for general GitHub Actions security. Use agentic-workflow-guard for AI-agent-specific workflow injection paths.
+This prints a Markdown report without editing your workflows. On Windows use
+`npx.cmd` if PowerShell blocks `npx.ps1`. Check the npm badge above for the
+published CLI version. The report below shows the v0.3 Action.
 
-## Try it in 30 seconds
+No AI workflows yet? [Open the synthetic demo report](https://github.com/jinyounghub/agentic-workflow-guard-demo/blob/main/expected-report.md).
+The three demo workflows produce **5 items to review** and **3 inventory entries**.
+
+[![Report showing three scanned workflows, five items to review and three inventory entries](https://raw.githubusercontent.com/jinyounghub/agentic-workflow-guard/main/docs/assets/demo-report.png)](https://github.com/jinyounghub/agentic-workflow-guard-demo/blob/main/expected-report.md)
+
+## Run in GitHub Actions
 
 Add `.github/workflows/agentic-workflow-guard.yml` to a repository:
 
@@ -46,12 +57,18 @@ Every run writes a full Markdown report to the GitHub Job Summary, even when the
 saved report format is JSON or SARIF. Start with `fail-on: never`, review the
 findings, and raise the threshold only when the result is understood.
 
-[View the successful synthetic demo run](https://github.com/jinyounghub/agentic-workflow-guard-demo/actions/runs/28877490678)
+[View the latest synthetic demo runs](https://github.com/jinyounghub/agentic-workflow-guard-demo/actions/workflows/agentic-workflow-guard.yml)
 or [open the GitHub Marketplace listing](https://github.com/marketplace/actions/agentic-workflow-guard).
 
-[![Agentic Workflow Guard synthetic demo report](https://raw.githubusercontent.com/jinyounghub/agentic-workflow-guard/main/docs/assets/demo-report.png)](https://github.com/jinyounghub/agentic-workflow-guard-demo/blob/main/expected-report.md)
+## Read the report
 
-_Actual report generated from the safe synthetic workflows in the public demo repository._
+- **Items to review** lists active findings other than inventory. With a baseline, only unmatched active items are marked new.
+- **AI action inventory** records AI usage (`R001`). These entries still count toward active totals and severity thresholds, including `fail-on: low`.
+- **Baselined and suppressed** lists accepted entries separately. These do not fail severity checks.
+- **No files scanned** means no files matched or all were excluded. To fail in that case, set `require-files: true` on the Action or use `--require-files` with the v0.3+ CLI.
+
+Select a rule ID for its documentation. For an example rollout, see the
+[adoption guide](https://github.com/jinyounghub/agentic-workflow-guard/blob/main/docs/adoption.md).
 
 ## Why this exists
 
@@ -103,6 +120,7 @@ Supported options:
 | `--format` | `markdown`, `json`, `sarif` | `markdown` |
 | `--output` | file path | stdout |
 | `--fail-on` | `low`, `medium`, `high`, `critical`, `never` | `high` |
+| `--require-files` | exit 2 when no files remain, even in advisory mode (v0.3+) | off |
 | `--config` | config file path | none |
 | `--baseline` | baseline JSON path | none |
 | `--write-baseline` | baseline JSON path | none |
@@ -155,27 +173,13 @@ See [docs/adoption.md](docs/adoption.md) for rollout guidance. Ready-to-copy
 workflow examples are available in [examples](examples), including advisory,
 config/baseline, blocking, and SARIF upload modes.
 
-## Launch and feedback
+## Feedback
 
-Early maintainer feedback is welcome. See:
-
-- [docs/launch.md](docs/launch.md) for announcement snippets and sharing guidance.
-- [docs/interest-signals.md](docs/interest-signals.md) for public and aggregate signals to watch after sharing.
-- [docs/metrics.md](docs/metrics.md) for conservative dated project snapshots.
-
-For a safe, synthetic walkthrough of expected findings, see the
-[agentic-workflow-guard-demo](https://github.com/jinyounghub/agentic-workflow-guard-demo)
-repository.
-
-## Current maturity
-
-This is an early `v0.x` project. The `v0.2.2` release improves Action input
-validation and report metadata. The `v0.2.0` release added config files,
-baselines, narrow suppressions, better AI-output data-flow precision, verified
-AI action catalog metadata, and contributor onboarding fixtures. False positives
-are still expected while deeper workflow analysis continues to improve.
-
-Use it first as an advisory CI check with `fail-on: never`, then raise the fail threshold after reviewing findings.
+Did setup fail or was a report hard to interpret?
+[Share first-run feedback](https://github.com/jinyounghub/agentic-workflow-guard/issues/new?template=feedback.yml)
+with the version, environment and a short synthetic example. Keep private
+workflows and credentials out of public issues. See [SECURITY.md](SECURITY.md)
+for confidential reports.
 
 ## Managing Noise
 
@@ -272,8 +276,8 @@ and [docs/fixture-conventions.md](docs/fixture-conventions.md).
 ```bash
 npm install
 npm run lint
-npm test
 npm run build
+npm test
 npm pack --dry-run
 node dist/cli.js scan .github/workflows --format markdown --fail-on never
 node dist/cli.js scan tests/fixtures --format markdown --fail-on never

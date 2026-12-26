@@ -2,6 +2,14 @@
 
 This page tracks real, dated public project health and adoption signals. Do not inflate, estimate, or backfill adoption numbers. See [interest signals](interest-signals.md) for the aggregate signals that can be watched after sharing.
 
+## Snapshot: 2026-12-26 UTC after v0.2.2
+
+| Metric | Value | Evidence / notes |
+| --- | ---: | --- |
+| GitHub Action | [v0.2.2](https://github.com/jinyounghub/agentic-workflow-guard/releases/tag/v0.2.2) | [Main CI](https://github.com/jinyounghub/agentic-workflow-guard/actions/runs/51910228595) |
+| Owned demo | Pass | [Report comparison](https://github.com/jinyounghub/agentic-workflow-guard-demo/actions/runs/51910328971), not an external adoption |
+| npm downloads | 22 | [2026-12-18 to 2026-12-24](https://api.npmjs.org/downloads/point/2026-12-18:2026-12-24/%40jin0%2Fagentic-workflow-guard), not unique users |
+
 ## Snapshot: 2026-07-07 UTC after demo link PR merge
 
 | Metric | Value | Evidence / notes |

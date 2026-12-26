@@ -1,4 +1,4 @@
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -64,6 +64,29 @@ describe("agentic-workflow-guard scanner", () => {
     );
 
     expect(highOrCritical).toEqual([]);
+    const report = renderMarkdownReport(result);
+    expect(report).toContain("No items require review");
+    expect(report).toContain("| 4 | 3 | 0 | 3 |");
+    expect(report).toContain("## AI action inventory");
+    expect(report).not.toContain("## Items to review");
+    expect(shouldFail(result.results, "low")).toBe(true);
+    expect(JSON.parse(renderJsonReport(result)).summary.activeFindings).toBe(3);
+  });
+
+  it("links every reported rule to a catalog anchor", async () => {
+    const result = await scan({ paths: [path.join(fixtures, "contributor-friendly")] });
+    const catalog = await readFile(path.join(root, "docs/rule-catalog.md"), "utf8");
+    const report = renderMarkdownReport(result);
+    expect(report).toContain("**Review required**");
+    expect(report.indexOf("## Items to review")).toBeLessThan(
+      report.indexOf("## AI action inventory"),
+    );
+    expect(report).not.toContain("New items to review");
+    const rules = JSON.parse(renderSarifReport(result)).runs[0].tool.driver.rules;
+    for (const rule of rules) {
+      expect(catalog).toContain(`id="${new URL(rule.helpUri).hash.slice(1)}"`);
+      expect(report).toContain(`[${rule.id}](${rule.helpUri})`);
+    }
   });
 
   it("renders valid JSON and SARIF output", async () => {
@@ -231,6 +254,19 @@ describe("agentic-workflow-guard scanner", () => {
     expect(withBaseline.results.some((finding) => finding.baselined)).toBe(true);
     expect(withBaseline.summary.baselinedFindings).toBeGreaterThan(0);
     expect(shouldFail(withBaseline.results, "medium")).toBe(false);
+    const report = renderMarkdownReport(withBaseline);
+    expect(report).toContain("No new items require review");
+    expect(report).toContain("## Baselined and suppressed");
+    expect(report).not.toContain("## New items to review");
+    const mixed = await scan({
+      cwd: fixture,
+      paths: ["workflow.yml", path.join(fixtures, "contributor-friendly")],
+      baselinePath,
+    });
+    const mixedReport = renderMarkdownReport(mixed);
+    expect(mixedReport).toContain("## New items to review");
+    expect(mixedReport).toContain("| new |");
+    expect(mixedReport).toContain("| baselined |");
   });
 
   it("applies the committed baseline fixture", async () => {

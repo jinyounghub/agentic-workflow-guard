@@ -1,4 +1,5 @@
 import path from "node:path";
+import { ruleUrl } from "./rule-docs.js";
 import { version } from "./version.cjs";
 export function renderSarifReport(result, cwd = process.cwd()) {
     return `${JSON.stringify(toSarif(result, cwd), null, 2)}\n`;
@@ -24,9 +25,10 @@ function toSarif(result, cwd) {
                             fullDescription: {
                                 text: finding.message,
                             },
+                            helpUri: ruleUrl(finding.id),
                             help: {
                                 text: finding.recommendation,
-                                markdown: finding.recommendation,
+                                markdown: `${finding.recommendation}\n\n[Rule ${finding.id}](${ruleUrl(finding.id)})`,
                             },
                             defaultConfiguration: {
                                 level: sarifLevel(finding.effectiveSeverity ?? finding.severity),

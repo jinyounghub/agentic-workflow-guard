@@ -16,10 +16,11 @@ async function run() {
     }
     const output = core.getInput("output") || defaultOutput(format);
     const uploadSarif = core.getBooleanInput("upload-sarif", { required: false });
+    const requireFiles = core.getBooleanInput("require-files");
     const configPath = core.getInput("config") || undefined;
     const baselinePath = core.getInput("baseline") || undefined;
     const result = await scan({ paths, failOn, configPath, baselinePath });
-    if (result.emptyReason) {
+    if (result.emptyReason && !requireFiles) {
         core.warning(result.emptyReason);
     }
     const report = renderReport(format, result);
@@ -43,7 +44,10 @@ async function run() {
     if (uploadSarif) {
         core.warning("upload-sarif is a placeholder. Add github/codeql-action/upload-sarif after this action and pass the report path.");
     }
-    if (shouldFail(result.results, failOn)) {
+    if (requireFiles && result.emptyReason) {
+        core.setFailed(result.emptyReason);
+    }
+    else if (shouldFail(result.results, failOn)) {
         core.setFailed(`agentic-workflow-guard found findings at or above ${failOn}.`);
     }
 }

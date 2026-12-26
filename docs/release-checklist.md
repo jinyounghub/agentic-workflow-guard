@@ -7,8 +7,8 @@ Use this checklist for patch and minor releases.
 - Confirm `git status -sb` is clean or only contains intended release changes.
 - Run `npm ci` after dependency changes.
 - Run `npm run lint`.
-- Run `npm test`.
 - Run `npm run build`.
+- Run `npm test`. Distribution tests exercise files in `dist/`, so build first.
 - Run `npm audit --audit-level=moderate`.
 - Run `npm pack --dry-run` and confirm only intended package files are included.
 - Smoke test the packed tarball in a fresh temporary project.
@@ -55,7 +55,9 @@ npx agentic-workflow-guard scan --help
 - Create or update the Git tag.
 - Publish GitHub release notes.
 - Upload the npm tarball only when useful for traceability.
-- Move the `v0` action tag to the latest compatible v0.x release.
+- Update the version pin in the [demo workflow](https://github.com/jinyounghub/agentic-workflow-guard-demo/actions/workflows/agentic-workflow-guard.yml). Generate `expected-report.md` from the new CLI in the demo root, review the diff and confirm the demo CI report comparison passes.
+- Check that [Marketplace](https://github.com/marketplace/actions/agentic-workflow-guard) lists the new release.
+- Move the `v0` action tag to the latest compatible v0.x release after checking its previous target.
 - Confirm owned-repository dogfooding after moving `v0`.
 
 ## After Release

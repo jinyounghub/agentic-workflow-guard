@@ -43,6 +43,7 @@ export async function scan(options = {}) {
     }));
     return {
         emptyReason,
+        baselineApplied: baseline !== undefined,
         workflows,
         results: controlledResults,
         summary: summarize(files.length, controlledResults),

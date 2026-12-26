@@ -55,6 +55,9 @@ describe("packaged CLI and bundled Action", () => {
     expect(run.status, run.stderr + run.stdout).toBe(0);
     const report = JSON.parse(read("awi-guard.sarif"));
     expect(report.runs[0].tool.driver.semanticVersion).toBe(version);
+    const rule = report.runs[0].tool.driver.rules[0];
+    expect(rule.helpUri).toContain(`/blob/v${version}/docs/rule-catalog.md#r001`);
+    expect(rule.help.markdown).toContain(rule.helpUri);
     const output = cli(paths, "--format", "sarif");
     expect(output.status).toBe(0);
     expect(JSON.parse(output.stdout)).toEqual(report);
@@ -103,5 +106,33 @@ describe("packaged CLI and bundled Action", () => {
     const excluded = cli("test.yml", "--config", "config.yml");
     expect(excluded.status).toBe(0);
     expect(excluded.stderr).toContain("excluded by configuration");
+    expect(cli("test.yml", "--config", "config.yml", "--require-files").status).toBe(2);
+  });
+
+  it("requires files independently of severity, but still produces both reports", () => {
+    const options = ["--require-files", "--fail-on", "never"];
+    const missing = cli("missing", "--format", "json", ...options);
+    expect(missing.status).toBe(2);
+    expect(missing.stderr).toContain("Error: No workflow files matched");
+    expect(JSON.parse(missing.stdout).summary.filesScanned).toBe(0);
+    const empty = action({ paths: "missing", "require-files": "true", "fail-on": "never" });
+    expect(empty.status).toBe(1);
+    expect(empty.stdout).toContain("::error::No workflow files matched");
+    expect(read("summary")).toContain("No files scanned");
+    expect(read("outputs")).toMatch(/files-scanned<<[^\n]+\n0\r?\n/);
+    expect(JSON.parse(read("awi-guard.sarif")).runs[0].results).toEqual([]);
+    writeFileSync(path.join(cwd, "workflow.yml"), "name: sample\njobs: {}\n");
+    const clean = cli("workflow.yml", ...options);
+    expect(clean.status).toBe(0);
+    expect(clean.stdout).toContain("No AI actions identified");
+    expect(action({ paths: "workflow.yml", "require-files": "true" }).status).toBe(0);
+  });
+
+  it("does not replace a previous baseline after an empty scan", () => {
+    writeFileSync(path.join(cwd, "baseline.json"), "existing");
+    for (const args of [[], ["--require-files"]]) {
+      cli("missing", "--write-baseline", "baseline.json", ...args);
+      expect(read("baseline.json")).toBe("existing");
+    }
   });
 });

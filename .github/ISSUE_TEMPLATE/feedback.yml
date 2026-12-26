@@ -1,0 +1,31 @@
+name: First-run feedback
+description: Tell us what happened during setup or while reading a report.
+title: "[Feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. Use synthetic examples only. Omit credentials, private workflows and logs.
+        For confidential reports, follow [SECURITY.md](https://github.com/jinyounghub/agentic-workflow-guard/blob/main/SECURITY.md).
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where did you try the tool?
+      options:
+        - GitHub Action
+        - npm CLI
+        - Demo or documentation
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and environment
+      placeholder: "Example: Action v0.3.0 on ubuntu-latest"
+  - type: textarea
+    id: feedback
+    attributes:
+      label: What worked or got in the way?
+      description: Include the expected result and what you saw. A small synthetic example is optional.
+    validations:
+      required: true
