@@ -44206,6 +44206,26 @@ exports.visit = visit;
 exports.visitAsync = visitAsync;
 
 
+/***/ }),
+
+/***/ 7176:
+/***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
+
+var __webpack_unused_export__;
+
+__webpack_unused_export__ = ({ value: true });
+exports.r = void 0;
+// A static require lets ncc embed the version even when the Action runs from dist/action/.
+exports.r = String((__nccwpck_require__(8330)/* .version */ .rE));
+//# sourceMappingURL=version.cjs.map
+
+/***/ }),
+
+/***/ 8330:
+/***/ ((module) => {
+
+module.exports = {"rE":"0.2.2"};
+
 /***/ })
 
 /******/ });
@@ -47197,16 +47217,6 @@ function getIDToken(aud) {
  */
 
 //# sourceMappingURL=core.js.map
-;// CONCATENATED MODULE: ./dist/json-report.js
-function renderJsonReport(result) {
-    return `${JSON.stringify({
-        schemaVersion: "0.1.0",
-        tool: "agentic-workflow-guard",
-        summary: result.summary,
-        results: result.results,
-    }, null, 2)}\n`;
-}
-//# sourceMappingURL=json-report.js.map
 ;// CONCATENATED MODULE: ./dist/markdown-report.js
 
 function renderMarkdownReport(result, cwd = process.cwd()) {
@@ -47229,8 +47239,13 @@ function renderMarkdownReport(result, cwd = process.cwd()) {
         `| Low | ${result.summary.bySeverity.low} |`,
         "",
     ];
-    if (result.results.length === 0) {
+    if (result.emptyReason) {
+        lines.push(`**No files scanned.** ${result.emptyReason}`, "");
+    }
+    if (result.results.length === 0 && !result.emptyReason) {
         lines.push("No Agentic Workflow Injection findings were detected.", "");
+    }
+    if (result.results.length === 0) {
         return `${lines.join("\n")}\n`;
     }
     lines.push("| Rule | Severity | Status | Location | Finding |");
@@ -47289,7 +47304,20 @@ function escapeCell(value) {
     return value.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 }
 //# sourceMappingURL=markdown-report.js.map
+;// CONCATENATED MODULE: ./dist/json-report.js
+function renderJsonReport(result) {
+    return `${JSON.stringify({
+        schemaVersion: "0.1.0",
+        tool: "agentic-workflow-guard",
+        summary: result.summary,
+        results: result.results,
+    }, null, 2)}\n`;
+}
+//# sourceMappingURL=json-report.js.map
+// EXTERNAL MODULE: ./dist/version.cjs
+var version = __nccwpck_require__(7176);
 ;// CONCATENATED MODULE: ./dist/sarif.js
+
 
 function renderSarifReport(result, cwd = process.cwd()) {
     return `${JSON.stringify(toSarif(result, cwd), null, 2)}\n`;
@@ -47305,7 +47333,7 @@ function toSarif(result, cwd) {
                     driver: {
                         name: "agentic-workflow-guard",
                         informationUri: "https://github.com/jinyounghub/agentic-workflow-guard",
-                        semanticVersion: "0.1.0",
+                        semanticVersion: version/* version */.r,
                         rules: rules.map((finding) => ({
                             id: finding.id,
                             name: finding.id,
@@ -47406,6 +47434,27 @@ function sarifLevel(severity) {
     return "note";
 }
 //# sourceMappingURL=sarif.js.map
+;// CONCATENATED MODULE: ./dist/report.js
+
+
+
+function isReportFormat(value) {
+    return ["markdown", "json", "sarif"].includes(value);
+}
+function isFailThreshold(value) {
+    return ["low", "medium", "high", "critical", "never"].includes(value);
+}
+function renderReport(format, result) {
+    switch (format) {
+        case "json":
+            return renderJsonReport(result);
+        case "markdown":
+            return renderMarkdownReport(result);
+        case "sarif":
+            return renderSarifReport(result);
+    }
+}
+//# sourceMappingURL=report.js.map
 // EXTERNAL MODULE: ./node_modules/fast-glob/out/index.js
 var out = __nccwpck_require__(5648);
 // EXTERNAL MODULE: external "node:crypto"
@@ -48947,7 +48996,15 @@ async function scan(options = {}) {
     const cwd = options.cwd ?? process.cwd();
     const loadedConfig = await loadGuardConfig(options.configPath, cwd);
     const baseline = await loadBaselineFile(options.baselinePath, cwd);
-    const files = (await collectWorkflowFiles(options.paths ?? [".github/workflows"], cwd)).filter((file) => !isExcludedByConfig(file, cwd, loadedConfig.config));
+    const matched = await collectWorkflowFiles(options.paths ?? [".github/workflows"], cwd);
+    const files = matched.filter((file) => !isExcludedByConfig(file, cwd, loadedConfig.config));
+    let emptyReason;
+    if (matched.length === 0) {
+        emptyReason = "No workflow files matched. Check the input paths and working directory.";
+    }
+    else if (files.length === 0) {
+        emptyReason = "All matching workflow files were excluded by configuration.";
+    }
     const workflows = [];
     const results = [];
     for (const file of files) {
@@ -48971,6 +49028,7 @@ async function scan(options = {}) {
         baseline,
     }));
     return {
+        emptyReason,
         workflows,
         results: controlledResults,
         summary: summarize(files.length, controlledResults),
@@ -49095,27 +49153,36 @@ function sortResults(results) {
 
 
 
-
 async function run() {
     const paths = splitInput(getInput("paths") || ".github/workflows");
-    const failOn = (getInput("fail-on") || "high");
-    const format = (getInput("format") || "sarif");
+    const failOn = getInput("fail-on") || "high";
+    const format = getInput("format") || "sarif";
+    if (!isFailThreshold(failOn)) {
+        throw new Error(`Invalid fail-on value: ${failOn}. Expected low, medium, high, critical or never.`);
+    }
+    if (!isReportFormat(format)) {
+        throw new Error(`Invalid format value: ${format}. Expected markdown, json or sarif.`);
+    }
     const output = getInput("output") || defaultOutput(format);
     const uploadSarif = getBooleanInput("upload-sarif", { required: false });
     const configPath = getInput("config") || undefined;
     const baselinePath = getInput("baseline") || undefined;
     const result = await scan({ paths, failOn, configPath, baselinePath });
+    if (result.emptyReason) {
+        warning(result.emptyReason);
+    }
     const report = renderReport(format, result);
     const outputPath = external_node_path_namespaceObject.resolve(process.cwd(), output);
     await (0,promises_namespaceObject.mkdir)(external_node_path_namespaceObject.dirname(outputPath), { recursive: true });
     await (0,promises_namespaceObject.writeFile)(outputPath, report, "utf8");
     setOutput("report-path", outputPath);
+    setOutput("files-scanned", String(result.summary.filesScanned));
     setOutput("findings", String(result.summary.findings));
     setOutput("critical", String(result.summary.bySeverity.critical));
     setOutput("high", String(result.summary.bySeverity.high));
     setOutput("medium", String(result.summary.bySeverity.medium));
     setOutput("low", String(result.summary.bySeverity.low));
-    const markdown = renderMarkdownReport(result);
+    const markdown = format === "markdown" ? report : renderMarkdownReport(result);
     try {
         await summary.addRaw(markdown).write();
     }
@@ -49128,15 +49195,6 @@ async function run() {
     if (shouldFail(result.results, failOn)) {
         setFailed(`agentic-workflow-guard found findings at or above ${failOn}.`);
     }
-}
-function renderReport(format, result) {
-    if (format === "json") {
-        return renderJsonReport(result);
-    }
-    if (format === "markdown") {
-        return renderMarkdownReport(result);
-    }
-    return renderSarifReport(result);
 }
 function defaultOutput(format) {
     if (format === "json") {

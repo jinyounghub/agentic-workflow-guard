@@ -19,8 +19,13 @@ export function renderMarkdownReport(result, cwd = process.cwd()) {
         `| Low | ${result.summary.bySeverity.low} |`,
         "",
     ];
-    if (result.results.length === 0) {
+    if (result.emptyReason) {
+        lines.push(`**No files scanned.** ${result.emptyReason}`, "");
+    }
+    if (result.results.length === 0 && !result.emptyReason) {
         lines.push("No Agentic Workflow Injection findings were detected.", "");
+    }
+    if (result.results.length === 0) {
         return `${lines.join("\n")}\n`;
     }
     lines.push("| Rule | Severity | Status | Location | Finding |");

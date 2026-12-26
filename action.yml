@@ -15,9 +15,8 @@ inputs:
     required: false
     default: sarif
   output:
-    description: Path to write the report.
+    description: Report path. Defaults to awi-guard.sarif, awi-guard.json or awi-guard.md by format.
     required: false
-    default: awi-guard.sarif
   upload-sarif:
     description: Deprecated placeholder. Use github/codeql-action/upload-sarif in a following step.
     required: false
@@ -34,6 +33,8 @@ inputs:
 outputs:
   report-path:
     description: Absolute path to the generated Markdown, JSON, or SARIF report.
+  files-scanned:
+    description: Number of workflow files scanned after exclusions.
   findings:
     description: Total number of findings, including suppressed and baselined findings.
   critical:
@@ -45,7 +46,7 @@ outputs:
   low:
     description: Number of active low-severity findings.
 runs:
-  using: node20
+  using: node24
   main: dist/action/index.js
 branding:
   icon: shield

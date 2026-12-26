@@ -18,9 +18,14 @@ export async function scan(options: ScanOptions = {}): Promise<ScanResult> {
   const cwd = options.cwd ?? process.cwd();
   const loadedConfig = await loadGuardConfig(options.configPath, cwd);
   const baseline = await loadBaselineFile(options.baselinePath, cwd);
-  const files = (await collectWorkflowFiles(options.paths ?? [".github/workflows"], cwd)).filter(
-    (file) => !isExcludedByConfig(file, cwd, loadedConfig.config),
-  );
+  const matched = await collectWorkflowFiles(options.paths ?? [".github/workflows"], cwd);
+  const files = matched.filter((file) => !isExcludedByConfig(file, cwd, loadedConfig.config));
+  let emptyReason: string | undefined;
+  if (matched.length === 0) {
+    emptyReason = "No workflow files matched. Check the input paths and working directory.";
+  } else if (files.length === 0) {
+    emptyReason = "All matching workflow files were excluded by configuration.";
+  }
   const workflows = [];
   const results: RuleResult[] = [];
 
@@ -48,6 +53,7 @@ export async function scan(options: ScanOptions = {}): Promise<ScanResult> {
   );
 
   return {
+    emptyReason,
     workflows,
     results: controlledResults,
     summary: summarize(files.length, controlledResults),

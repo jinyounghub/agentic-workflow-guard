@@ -15,17 +15,32 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run lint
-      - run: npm test
       - run: npm run build
+      - run: npm test
+      - name: Run the bundled Action
+        id: awg
+        uses: ./
+        with:
+          paths: tests/fixtures/safe
+          format: markdown
+          fail-on: never
+      - name: Verify Action output and default path
+        env:
+          REPORT: ${{ steps.awg.outputs.report-path }}
+          FILES: ${{ steps.awg.outputs.files-scanned }}
+        run: |
+          test "$FILES" -gt 0
+          test "$REPORT" = "$GITHUB_WORKSPACE/awi-guard.md"
+          test -s "$REPORT"
       - name: Pack package
         id: pack
         run: |
           npm pack --json > pack.json
-          node -e 'const fs = require("node:fs"); const p = JSON.parse(fs.readFileSync("pack.json", "utf8"))[0].filename; fs.appendFileSync(process.env.GITHUB_OUTPUT, `tarball=${p}\n`);'
+          node -e 'const fs = require("node:fs"); const [pkg] = Object.values(JSON.parse(fs.readFileSync("pack.json", "utf8"))); fs.appendFileSync(process.env.GITHUB_OUTPUT, `tarball=${pkg.filename}\n`);'
       - name: Smoke test packed CLI
         run: |
           test -f "${{ steps.pack.outputs.tarball }}"
@@ -38,6 +53,8 @@ jobs:
           npx agentic-workflow-guard --help
           npx awi-guard --help
           npx agentic-workflow-guard scan --help
+          npx awi-guard scan "$GITHUB_WORKSPACE/tests/fixtures/safe" --format sarif --output sample.sarif
+          node -e 'const s=JSON.parse(require("node:fs").readFileSync("sample.sarif","utf8")); require("node:assert/strict").equal(s.runs[0].tool.driver.semanticVersion,require("./node_modules/@jin0/agentic-workflow-guard/package.json").version)'
           popd
           rm -rf "$tmpdir"
       - name: Self-scan workflows as Markdown
