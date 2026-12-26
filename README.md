@@ -111,6 +111,11 @@ Supported options:
 
 ## Save and reuse the report
 
+The Action uses Node 24. Its default report path follows the format:
+`awi-guard.sarif` (default), `awi-guard.json` or `awi-guard.md`. Set `output`
+explicitly to keep a custom path. A scan with no matching files or only excluded
+files warns without failing by default. CLI warnings go to stderr.
+
 Give the scan step an `id` to upload its report or use the severity counts in
 later steps:
 
@@ -136,6 +141,7 @@ Available outputs:
 | Output | Description |
 | --- | --- |
 | `report-path` | Absolute path to the generated report |
+| `files-scanned` | Workflow files scanned after exclusions |
 | `findings` | Total findings, including suppressed and baselined findings |
 | `critical` | Active critical findings |
 | `high` | Active high findings |
@@ -151,7 +157,7 @@ config/baseline, blocking, and SARIF upload modes.
 
 ## Launch and feedback
 
-v0.2.1 is ready for early maintainer feedback. See:
+Early maintainer feedback is welcome. See:
 
 - [docs/launch.md](docs/launch.md) for announcement snippets and sharing guidance.
 - [docs/interest-signals.md](docs/interest-signals.md) for public and aggregate signals to watch after sharing.
@@ -163,8 +169,8 @@ repository.
 
 ## Current maturity
 
-This is an early `v0.x` project. The `v0.2.1` release adds declared Action
-outputs and a clearer first-run path. The `v0.2.0` release added config files,
+This is an early `v0.x` project. The `v0.2.2` release improves Action input
+validation and report metadata. The `v0.2.0` release added config files,
 baselines, narrow suppressions, better AI-output data-flow precision, verified
 AI action catalog metadata, and contributor onboarding fixtures. False positives
 are still expected while deeper workflow analysis continues to improve.

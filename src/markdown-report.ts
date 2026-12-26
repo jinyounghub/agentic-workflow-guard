@@ -22,8 +22,13 @@ export function renderMarkdownReport(result: ScanResult, cwd = process.cwd()): s
     "",
   ];
 
-  if (result.results.length === 0) {
+  if (result.emptyReason) {
+    lines.push(`**No files scanned.** ${result.emptyReason}`, "");
+  }
+  if (result.results.length === 0 && !result.emptyReason) {
     lines.push("No Agentic Workflow Injection findings were detected.", "");
+  }
+  if (result.results.length === 0) {
     return `${lines.join("\n")}\n`;
   }
 

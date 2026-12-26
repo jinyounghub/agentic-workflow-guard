@@ -1,13 +1,9 @@
 #!/usr/bin/env node
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { renderJsonReport } from "./json-report.js";
-import { renderMarkdownReport } from "./markdown-report.js";
 import { writeBaselineFile } from "./noise-control.js";
-import { renderSarifReport } from "./sarif.js";
+import { isFailThreshold, isReportFormat, renderReport } from "./report.js";
 import { scan, shouldFail } from "./scanner.js";
-const validFormats = new Set(["markdown", "json", "sarif"]);
-const validThresholds = new Set(["low", "medium", "high", "critical", "never"]);
 async function main() {
     const options = parseArgs(process.argv.slice(2));
     const result = await scan({
@@ -16,6 +12,9 @@ async function main() {
         configPath: options.configPath,
         baselinePath: options.baselinePath,
     });
+    if (result.emptyReason) {
+        console.error(`Warning: ${result.emptyReason}`);
+    }
     const report = renderReport(options.format, result);
     if (options.writeBaselinePath) {
         await writeBaselineFile(options.writeBaselinePath, result, process.cwd());
@@ -37,15 +36,6 @@ async function main() {
     if (shouldFail(result.results, options.failOn)) {
         process.exitCode = 1;
     }
-}
-function renderReport(format, result) {
-    if (format === "json") {
-        return renderJsonReport(result);
-    }
-    if (format === "sarif") {
-        return renderSarifReport(result);
-    }
-    return renderMarkdownReport(result);
 }
 function parseArgs(args) {
     const queue = [...args];
@@ -70,7 +60,7 @@ function parseArgs(args) {
         }
         else if (arg === "--format") {
             const value = requireValue(arg, queue);
-            if (!validFormats.has(value)) {
+            if (!isReportFormat(value)) {
                 usage(`Invalid --format value: ${value}`);
             }
             options.format = value;
@@ -80,7 +70,7 @@ function parseArgs(args) {
         }
         else if (arg === "--fail-on") {
             const value = requireValue(arg, queue);
-            if (!validThresholds.has(value)) {
+            if (!isFailThreshold(value)) {
                 usage(`Invalid --fail-on value: ${value}`);
             }
             options.failOn = value;

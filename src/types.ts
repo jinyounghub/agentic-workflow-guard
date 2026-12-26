@@ -119,6 +119,7 @@ export interface ScanSummary {
 }
 
 export interface ScanResult {
+  emptyReason?: string;
   results: RuleResult[];
   workflows: ParsedWorkflow[];
   summary: ScanSummary;

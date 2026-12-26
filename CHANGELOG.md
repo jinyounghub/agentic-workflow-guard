@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.2.2 - 2026-12-26
+
+- Run the GitHub Action and CI on Node 24. Use a Node 24-compatible runner.
+- Validate format and failure thresholds consistently in the CLI and Action.
+- Warn when no workflows match or all are excluded. Expose `files-scanned` in the Action.
+- Default Markdown and JSON output to `awi-guard.md` and `awi-guard.json`. Set `output` explicitly if another step expects the old filename.
+- Report the package version in SARIF. Verify the bundled Action and installed CLI in CI.
+
 ## 0.2.1 - 2026-07-17
 
 - Declare the GitHub Action report path and severity-count outputs in `action.yml`.

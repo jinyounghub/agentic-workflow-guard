@@ -1,4 +1,5 @@
 import path from "node:path";
+import { version } from "./version.cjs";
 export function renderSarifReport(result, cwd = process.cwd()) {
     return `${JSON.stringify(toSarif(result, cwd), null, 2)}\n`;
 }
@@ -13,7 +14,7 @@ function toSarif(result, cwd) {
                     driver: {
                         name: "agentic-workflow-guard",
                         informationUri: "https://github.com/jinyounghub/agentic-workflow-guard",
-                        semanticVersion: "0.1.0",
+                        semanticVersion: version,
                         rules: rules.map((finding) => ({
                             id: finding.id,
                             name: finding.id,

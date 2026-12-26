@@ -107,6 +107,7 @@ export interface ScanSummary {
     bySeverity: Record<Severity, number>;
 }
 export interface ScanResult {
+    emptyReason?: string;
     results: RuleResult[];
     workflows: ParsedWorkflow[];
     summary: ScanSummary;
